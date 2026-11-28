@@ -17,18 +17,18 @@ import jakarta.persistence.Transient;
 import lombok.Data;
 
 @Entity
-@Data 
+@Data
 @Table(name = "producto")
 public class Producto {
-    
-    @Id 
+
+    @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int idProducto;
 
     @Column(nullable = false)
     private String codigoProducto;
 
-    @ManyToOne 
+    @ManyToOne
     @JoinColumn(name = "id_categoria", nullable = false)
     private Categoria categoria;
 
@@ -54,6 +54,9 @@ public class Producto {
 
     @Column(nullable = false)
     private Boolean destacado;
+
+    @Column
+    private String imagen;
 
     @Transient
     public String getPrecioFormateadoProducto() {

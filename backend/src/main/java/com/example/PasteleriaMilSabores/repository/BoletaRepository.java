@@ -5,6 +5,5 @@ import org.springframework.stereotype.Repository;
 import com.example.PasteleriaMilSabores.models.entities.Boleta;
 
 @Repository
-public interface BoletaRepository extends JpaRepository<Boleta,Integer>{
-    
+public interface BoletaRepository extends JpaRepository<Boleta, Long> {
 }

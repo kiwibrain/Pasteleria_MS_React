@@ -32,10 +32,11 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                // publicos: solo login y registro
                 .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/registro").permitAll()
-        
-                .requestMatchers(HttpMethod.GET, "/api/producto/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/producto/**", "/api/categorias/**").permitAll()
+                .requestMatchers("/error", "/doc/**", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/boleta").authenticated()
+                .requestMatchers("/api/producto/**", "/api/categorias/**", "/api/usuarios/**", "/api/boleta/**", "/api/detalle_boleta/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
             )
             .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
@@ -44,19 +45,19 @@ public class SecurityConfig {
     }
 
     @Bean
-    public PasswordEncoder passwordEncoder(){
+    public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
     @Bean
-    public UserDetailsService userDetailsService(UsuarioRepository usuarioRepository){
+    public UserDetailsService userDetailsService(UsuarioRepository usuarioRepository) {
         return email -> usuarioRepository.findByEmail(email)
                 .map(u -> User.withUsername(u.getEmail()).password(u.getPassword()).build())
                 .orElseThrow(() -> new UsernameNotFoundException(email));
     }
 
     @Bean
-    public CorsConfigurationSource corsConfigurationSource(){
+    public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowedOriginPatterns(List.of("*"));
         config.setAllowedMethods(List.of("*"));
