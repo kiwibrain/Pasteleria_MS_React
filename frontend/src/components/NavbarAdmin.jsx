@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import M from "materialize-css";
+import { cerrarSesion as limpiarToken } from "../auth/auth";
 
 const NavbarAdmin = () => {
   const navigate = useNavigate();
@@ -17,6 +18,7 @@ const NavbarAdmin = () => {
   //cerrar sesion de admin
   const handleCerrarSesion = (e) => {
     e.preventDefault();
+    limpiarToken();
     localStorage.removeItem("UsuarioActivo");
     navigate("/");
   };

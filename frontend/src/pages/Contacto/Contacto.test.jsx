@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { test } from "vitest";
+import { test, expect } from 'vitest';
 import Contacto from "./Contacto";
 
 

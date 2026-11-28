@@ -12,10 +12,11 @@ import InventarioAdmin from "./pages/Administrador/Inventario/InventarioAdmin.js
 import Reportes from "./pages/Administrador/Reportes/Reportes.jsx";
 import Usuarios from "./pages/Administrador/Usuarios/Usuarios.jsx";
 import Boletas from "./pages/Administrador/Boletas/Boletas.jsx";
+import RutaAdmin from "./components/RutaAdmin.jsx";
 
 export const routes = createBrowserRouter([
   {
-    path: "/",                        
+    path: "/",
     element: <Index />,
   },
   {
@@ -23,7 +24,7 @@ export const routes = createBrowserRouter([
     element: <Carrito />,
   },
   {
-    path: "/inicio-sesion",            
+    path: "/inicio-sesion",
     element: <InicioSesion />,
   },
   {
@@ -40,30 +41,30 @@ export const routes = createBrowserRouter([
   },
   {
     path: "/nosotros",
-    element: <Nosotros/>,
+    element: <Nosotros />,
   },
   {
     path: "/contacto",
-    element: <Contacto/>,
+    element: <Contacto />,
   },
   {
     path: "/admin",
-    element: <MenuPrincipal/>
+    element: <RutaAdmin><MenuPrincipal /></RutaAdmin>,
   },
   {
     path: "/admin/inventario",
-    element: <InventarioAdmin/>
+    element: <RutaAdmin><InventarioAdmin /></RutaAdmin>,
   },
   {
     path: "/admin/reportes",
-    element: <Reportes/>
+    element: <RutaAdmin><Reportes /></RutaAdmin>,
   },
   {
     path: "/admin/usuarios",
-    element: <Usuarios/>
+    element: <RutaAdmin><Usuarios /></RutaAdmin>,
   },
   {
     path: "/admin/boletas",
-    element: <Boletas/>
-  }
+    element: <RutaAdmin><Boletas /></RutaAdmin>,
+  },
 ]);

@@ -1,7 +1,8 @@
 import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect } from "vitest";
+import { describe, expect, test } from "vitest";
 import Index from "./Index";
+
 
 
 

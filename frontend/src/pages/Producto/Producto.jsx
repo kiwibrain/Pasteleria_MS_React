@@ -1,22 +1,56 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { buscarProducto } from '../../api/productoApi';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 
+const normalizarProducto = (data) => {
+  if (!data) return null;
+  const rawImg = data.imagen || '';
+  const imagen = rawImg
+    ? rawImg.startsWith('/') || rawImg.startsWith('http')
+      ? rawImg
+      : `/${rawImg}`
+    : '/images/placeholder.webp';
+
+  return {
+    id: data.idProducto ?? data.id,
+    codigo: data.codigoProducto ?? data.codigo ?? '',
+    titulo: data.nombreProducto ?? data.titulo ?? '',
+    precio: Number(data.precioProducto ?? data.precio ?? 0),
+    precio_formateado: data.precio_formateado ?? null,
+    descripcion: data.descripcionProducto ?? data.descripcion ?? 'Sin descripción disponible.',
+    ingredientes: data.ingredientesProductos ?? data.ingredientes ?? [],
+    imagen,
+  };
+};
+
 const Producto = () => {
+  const [searchParams] = useSearchParams();
+  const id = searchParams.get('id');
+
   const [producto, setProducto] = useState(null);
   const [cantidad, setCantidad] = useState(1);
+  const [cargando, setCargando] = useState(Boolean(id));
+  const [error, setError] = useState(null);
 
-  // Cargar datos desde localStorage al montar el componente
+  // Cargar datos desde el backend usando el id de la URL
   useEffect(() => {
-    const guardado = localStorage.getItem('productoActual');
-    if (guardado) {
-      try {
-        setProducto(JSON.parse(guardado));
-      } catch (error) {
-        console.error("Error al cargar el producto: ", error);
-      }
-    }
-  }, []);
+    if (!id) return;
+
+    buscarProducto(id)
+      .then((data) => {
+        setProducto(normalizarProducto(data));
+        setError(null);
+      })
+      .catch((err) => {
+        console.error("Error al cargar el producto:", err.message);
+        setError("Producto no encontrado.");
+      })
+      .finally(() => {
+        setCargando(false);
+      });
+  }, [id]);
 
   // Inicializar componentes interactivos de Materialize una vez que el producto esté cargado
   useEffect(() => {
@@ -41,16 +75,24 @@ const Producto = () => {
       return;
     }
 
-    if (!producto) return;
+    if (!producto || producto.id == null) return;
 
     const LLAVE = "carrito-pasteleria";
-    let carrito = JSON.parse(localStorage.getItem(LLAVE)) || [];
+    const carritoGuardado = JSON.parse(localStorage.getItem(LLAVE)) || [];
+    const carrito = carritoGuardado.filter((item) => item && item.id != null && item.titulo);
 
-    const existe = carrito.find(item => item.id === producto.id);
+    const existe = carrito.find((item) => String(item.id) === String(producto.id));
     if (existe) {
-      existe.cantidad = (existe.cantidad || 1) + cant;
+      existe.cantidad = (Number(existe.cantidad) || 1) + cant;
     } else {
-      carrito.push({ ...producto, cantidad: cant });
+      carrito.push({
+        id: producto.id,
+        codigo: producto.codigo,
+        titulo: producto.titulo,
+        precio: producto.precio,
+        imagen: producto.imagen,
+        cantidad: cant,
+      });
     }
 
     localStorage.setItem(LLAVE, JSON.stringify(carrito));
@@ -62,13 +104,46 @@ const Producto = () => {
     }
   };
 
-  if (!producto) {
+  const formatearPrecio = (prod) => {
+    if (prod.precio_formateado) return prod.precio_formateado;
+    return `$${Number(prod.precio || 0).toLocaleString('es-CL')} CLP`;
+  };
+
+  if (!id) {
     return (
       <>
         <Navbar />
         <main>
           <div className="container" style={{ padding: '60px 0', textAlign: 'center' }}>
-            <h4>Producto no encontrado</h4>
+            <h4>No se especificó un producto.</h4>
+          </div>
+        </main>
+        <Footer />
+      </>
+    );
+  }
+
+  if (cargando) {
+    return (
+      <>
+        <Navbar />
+        <main>
+          <div className="container" style={{ padding: '60px 0', textAlign: 'center' }}>
+            <h5>Cargando detalle del producto...</h5>
+          </div>
+        </main>
+        <Footer />
+      </>
+    );
+  }
+
+  if (error || !producto) {
+    return (
+      <>
+        <Navbar />
+        <main>
+          <div className="container" style={{ padding: '60px 0', textAlign: 'center' }}>
+            <h4>{error || "Producto no encontrado"}</h4>
           </div>
         </main>
         <Footer />
@@ -96,7 +171,7 @@ const Producto = () => {
                 alt={producto.titulo}
                 onError={(e) => {
                   e.target.onerror = null;
-                  e.target.src = 'images/placeholder.webp';
+                  e.target.src = '/images/placeholder.webp';
                 }}
               />
             </div>
@@ -105,7 +180,7 @@ const Producto = () => {
             <div className="col s12 m6">
               <h3>{producto.titulo}</h3>
               <h5 className="precio" style={{ color: 'darkred', fontWeight: 'bold' }}>
-                {producto.precio_formateado}
+                {formatearPrecio(producto)}
               </h5>
 
               {/* Input y Botón */}

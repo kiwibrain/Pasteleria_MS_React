@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { cerrarSesion as limpiarToken } from "../auth/auth";
 import M from "materialize-css";
 
 const Navbar = () => {
@@ -8,8 +9,9 @@ const Navbar = () => {
   const [nombreUsuario, setNombreUsuario] = useState( JSON.parse(localStorage.getItem("UsuarioActivo"))==undefined ? "" : JSON.parse(localStorage.getItem("UsuarioActivo")).nombre);
   console.log(`nombreUsuario:: ${typeof(nombreUsuario)} - ${nombreUsuario}`);
 
-  function cerrarSesion(){
-    localStorage.setItem("UsuarioActivo", JSON.stringify(""));
+  function cerrarSesion() {
+    limpiarToken();
+    localStorage.removeItem("UsuarioActivo");
     setNombreUsuario("");
   }
 

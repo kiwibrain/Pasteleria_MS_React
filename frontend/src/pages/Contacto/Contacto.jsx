@@ -14,8 +14,8 @@ function Contacto() {
     const [tipoAlerta, setTipoAlerta] = useState("");
 
     useEffect(() => {
-        if (typeof M !== 'undefined' && M.updateTextFields){
-            M.updateTextFields();
+        if (window.M) {
+            window.M.toast({ html: "Mensaje enviado" }); // o la función de M que estés usando en esa línea
         }
     }, [txtNombre, txtEmail, txtMensaje]);
 

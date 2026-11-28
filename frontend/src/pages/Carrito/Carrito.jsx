@@ -1,16 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
+import { crearBoleta } from '../../api/boletaApi';
+import { estaLogueado } from '../../auth/auth';
 
 const Carrito = () => {
-  const [carrito, setCarrito] = useState([]);
+  const navigate = useNavigate();
 
-  // Cargar productos del localStorage al montar el componente
-  useEffect(() => {
+  const [carrito, setCarrito] = useState(() => {
     const LLAVE = "carrito-pasteleria";
-    const carritoGuardado = JSON.parse(localStorage.getItem(LLAVE)) || [];
-    setCarrito(carritoGuardado);
-  }, []);
+    return JSON.parse(localStorage.getItem(LLAVE)) || [];
+  });
+
+  const [procesando, setProcesando] = useState(false);
 
   // Función para guardar cambios tanto en estado como en localStorage
   const guardarEnLocalStorage = (nuevoCarrito) => {
@@ -50,6 +53,46 @@ const Carrito = () => {
     return acumulador + precio * cantidad;
   }, 0);
 
+  // Enviar compra al backend (POST /api/boleta)
+  const handlePagar = async () => {
+    if (!estaLogueado()) {
+      if (window.M && window.M.toast) {
+        window.M.toast({ html: 'Debes iniciar sesión para finalizar tu compra' });
+      } else {
+        alert('Debes iniciar sesión para finalizar tu compra');
+      }
+      navigate('/inicio-sesion');
+      return;
+    }
+
+    setProcesando(true);
+    try {
+      const items = carrito.map((item) => ({
+        idProducto: item.id,
+        cantidad: Number(item.cantidad) || 1,
+      }));
+
+      const boletaCreada = await crearBoleta(items);
+      guardarEnLocalStorage([]);
+
+      const codigo = boletaCreada?.codigoBoleta || '';
+      if (window.M && window.M.toast) {
+        window.M.toast({ html: `¡Compra realizada con éxito! ${codigo ? `Boleta ${codigo}` : ''}` });
+      } else {
+        alert(`¡Compra realizada con éxito! ${codigo ? `Boleta ${codigo}` : ''}`);
+      }
+    } catch (error) {
+      console.error('Error al procesar el pago:', error);
+      if (window.M && window.M.toast) {
+        window.M.toast({ html: 'No se pudo procesar el pago. Verifica tu sesión o conexión.' });
+      } else {
+        alert('No se pudo procesar el pago. Verifica tu sesión o conexión.');
+      }
+    } finally {
+      setProcesando(false);
+    }
+  };
+
   return (
     <>
       <Navbar />
@@ -88,7 +131,7 @@ const Carrito = () => {
                             style={{ borderRadius: '5px', objectFit: 'cover' }}
                             onError={(e) => {
                               e.target.onerror = null;
-                              e.target.src = 'images/placeholder.webp';
+                              e.target.src = '/images/placeholder.webp';
                             }}
                           />
                           <b>{item.titulo}</b>
@@ -132,10 +175,12 @@ const Carrito = () => {
               </h5>
               <button
                 type="button"
+                onClick={handlePagar}
+                disabled={procesando}
                 className="waves-effect waves-light btn"
                 style={{ backgroundColor: '#8B4513', marginTop: '15px' }}
               >
-                Pagar
+                {procesando ? 'Procesando...' : 'Pagar'}
               </button>
             </div>
           )}

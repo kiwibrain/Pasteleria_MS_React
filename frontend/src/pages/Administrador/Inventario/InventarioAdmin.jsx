@@ -1,75 +1,88 @@
 import { useEffect, useState } from "react";
 import NavbarAdmin from "../../../components/NavbarAdmin";
-import { productosIniciales } from '../../Productos/Productos';
+import {
+    obtenerProducto,
+    agregarProducto,
+    actualizarProducto,
+    eliminarProducto
+} from "../../../api/productoApi";
+import { obtenerCategorias } from "../../../api/categoriaApi";
 
 function InventarioAdmin() {
-
-    const [productos, setProductos] = useState(() => {
-        const guardados = localStorage.getItem('inventario-productos');
-        if (guardados) {
-            try {
-                return JSON.parse(guardados);
-            } catch (e) {
-                console.error("Error al leer storage", e);
-            }
-        }
-        return productosIniciales;
-    })
-
-    useEffect(() => {
-        localStorage.setItem('inventario-productos', JSON.stringify(productos));
-        window.dispatchEvent(new Event('storage'));
-    }, [productos]);
+    const [productos, setProductos] = useState([]);
+    const [categorias, setCategorias] = useState([]);
+    const [cargando, setCargando] = useState(true);
 
     const [modalOpen, setModalOpen] = useState(false);
     const [editarId, setEditarId] = useState(null);
 
     const [formData, setFormData] = useState({
-        codigo: '',
-        categoria: '',
-        titulo: '',
+        codigoProducto: '',
+        id_categoria: '',
+        nombreProducto: '',
         imagen: '',
-        precio: '',
-        descripcion: '',
-        ingredientes: '',
-        tiempo_preparacion: '',
+        precioProducto: '',
+        descripcionProducto: '',
+        ingredientesProductos: '',
+        tiempoPreparacion: '',
         dificultad: 'Fácil',
         destacado: false
     });
 
+    const cargarDatos = async () => {
+        try {
+            const [listaProductos, listaCategorias] = await Promise.all([
+                obtenerProducto(),
+                obtenerCategorias()
+            ]);
+            setProductos(listaProductos || []);
+            setCategorias(listaCategorias || []);
+        } catch (error) {
+            console.error("Error al cargar inventario:", error);
+        } finally {
+            setCargando(false);
+        }
+    };
+
+    useEffect(() => {
+        cargarDatos();
+    }, []);
+
     const handleCrear = () => {
         setEditarId(null);
         setFormData({
-            codigo: '',
-            categoria: '',
-            titulo: '',
-            imagen: 'images/',
-            precio: '',
-            descripcion: '',
-            ingredientes: '',
-            tiempo_preparacion: '',
+            codigoProducto: '',
+            id_categoria: categorias.length > 0 ? String(categorias[0].id_categoria) : '',
+            nombreProducto: '',
+            imagen: '/images/',
+            precioProducto: '',
+            descripcionProducto: '',
+            ingredientesProductos: '',
+            tiempoPreparacion: '',
             dificultad: 'Fácil',
             destacado: false
         });
         setModalOpen(true);
-    }
+    };
 
     const handleEditar = (prod) => {
-        setEditarId(prod.id);
+        setEditarId(prod.idProducto);
         setFormData({
-            codigo: prod.codigo,
-            categoria: prod.categoria,
-            titulo: prod.titulo,
-            imagen: prod.imagen,
-            precio: prod.precio,
-            descripcion: prod.descripcion,
-            ingredientes: Array.isArray(prod.ingredientes) ? prod.ingredientes.join(', ') : prod.ingredientes,
-            tiempo_preparacion: prod.tiempo_preparacion,
-            dificultad: prod.dificultad,
-            destacado: prod.destacado
+            codigoProducto: prod.codigoProducto || '',
+            id_categoria: prod.categoria ? String(prod.categoria.id_categoria) : '',
+            nombreProducto: prod.nombreProducto || '',
+            imagen: prod.imagen || '',
+            precioProducto: prod.precioProducto || '',
+            descripcionProducto: prod.descripcionProducto || '',
+            ingredientesProductos: Array.isArray(prod.ingredientesProductos)
+                ? prod.ingredientesProductos.join(', ')
+                : (prod.ingredientesProductos || ''),
+            tiempoPreparacion: prod.tiempoPreparacion || '',
+            dificultad: prod.dificultad || 'Fácil',
+            destacado: Boolean(prod.destacado)
         });
         setModalOpen(true);
-    }
+    };
 
     const handleChange = (e) => {
         const { name, value, type, checked } = e.target;
@@ -79,41 +92,48 @@ function InventarioAdmin() {
         });
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        const precioNum = Number(formData.precio);
-        const precioFormateado = `$${precioNum.toLocaleString('es-CL')} CLP`;
 
-        const ingredientesArray = typeof formData.ingredientes === 'string'
-            ? formData.ingredientes.split(', ').map(i => i.trim()).filter(Boolean) : formData.ingredientes;
+        const ingredientesArray = typeof formData.ingredientesProductos === 'string'
+            ? formData.ingredientesProductos.split(',').map(i => i.trim()).filter(Boolean)
+            : [];
 
-        if (editarId !== null) {
-            setProductos(productos.map(p => p.id === editarId ? {
-                ...p,
-                ...formData,
-                id: formData.codigo,
-                precio: precioNum,
-                precio_formateado: precioFormateado,
-                ingredientes: ingredientesArray
-            } : p));
-        } else {
-            const nuevoProducto = {
-                id: formData.codigo || `PROD-${Date.now()}`,
-                ...formData,
-                id: formData.codigo,
-                precio: precioNum,
-                precio_formateado: precioFormateado,
-                ingredientes: ingredientesArray
-            };
-            setProductos([...productos, nuevoProducto])
+        const payload = {
+            codigoProducto: formData.codigoProducto.trim(),
+            categoria: { id_categoria: Number(formData.id_categoria) },
+            nombreProducto: formData.nombreProducto.trim(),
+            imagen: formData.imagen.trim(),
+            precioProducto: Number(formData.precioProducto),
+            descripcionProducto: formData.descripcionProducto.trim(),
+            ingredientesProductos: ingredientesArray,
+            tiempoPreparacion: formData.tiempoPreparacion.trim() || '60 min',
+            dificultad: formData.dificultad,
+            destacado: formData.destacado
+        };
+
+        try {
+            if (editarId !== null) {
+                await actualizarProducto(editarId, payload);
+            } else {
+                await agregarProducto(payload);
+            }
+            setModalOpen(false);
+            await cargarDatos();
+        } catch (error) {
+            console.error("Error al guardar producto:", error);
+            alert("No se pudo guardar el producto. Verifica que hayas iniciado sesión como administrador y que exista una categoría seleccionada.");
         }
-
-        setModalOpen(false);
     };
 
-    const handleEliminar = (id) => {
-        if (window.confirm("¿Estás seguro de eliminar este producto del inventario?")) {
-            setProductos(productos.filter(p => p.id !== id));
+    const handleEliminar = async (id) => {
+        if (!window.confirm("¿Estás seguro de eliminar este producto del inventario?")) return;
+        try {
+            await eliminarProducto(id);
+            await cargarDatos();
+        } catch (error) {
+            console.error("Error al eliminar producto:", error);
+            alert("No se pudo eliminar el producto.");
         }
     };
 
@@ -136,92 +156,83 @@ function InventarioAdmin() {
                 </div>
 
                 <div className="card" style={{ padding: '20px', overflowX: 'auto' }}>
-                    <table className="striped highlight" style= {{width: '100%', tableLayout: 'fixed'}}>
-                        <thead>
-                            <tr>
-                                <th>Código</th>
-                                <th>Imagen</th>
-                                <th>Título</th>
-                                <th>Categoría</th>
-                                <th>Precio</th>
-                                <th>Destacado</th>
-                                <th className="center-align">Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {productos.map((prod) => (
-                                <tr key={prod.id}>
-                                    <td>{prod.codigo}</td>
-                                    <td>
-                                        <img
-                                            src={prod.imagen}
-                                            alt=""
-                                            style={{
-                                                width: '45px', height: '45px',
-                                                minWidth: '45px', minHeight: '45px',
-                                                objectFit: 'cover', borderRadius: '4px',
-                                                backgroundColor: '#e0e0e0', display: 'block',
-                                                border: 'none', outline: 'none'
-                                            }}
-                                            onError={(e) => {
-                                                const fallback = 'https://via.placeholder.com/45?text=Sin+Foto';
-                                                if (e.target !== fallback){
-                                                    e.target.src = fallback;
-                                                }
-                                            }}
-                                        />
-                                    
-                                    </td>
-                                    <td><strong>{prod.titulo}</strong></td>
-                                    <td>{prod.categoria}</td>
-                                    <td>{prod.precio_formateado}</td>
-                                    <td>
-                                        {prod.destacado ? (
-                                            <span className="new badge green" data-badge-caption="Sí" style={{ float: 'none', marginLeft: 0 }}></span>
-                                        ) : (
-                                            <span className="grey-text">No</span>
-                                        )}
-                                    </td>
-                                    <td className="center-align">
-                                        <button
-                                            onClick={() => handleEditar(prod)}
-                                            className="waves-effect waves-light btn-small indigo darken-1"
-                                            style={{ marginRight: '8px' }}
-                                        >
-                                            Editar
-                                        </button>
-                                        <button
-                                            onClick={() => handleEliminar(prod.id)}
-                                            className="waves-effect waves-light btn-small red darken-1"
-                                        >
-                                            Eliminar
-                                        </button>
-                                    </td>
-                                </tr>
-                            ))}
-                            {productos.length === 0 && (
+                    {cargando ? (
+                        <p className="center-align">Cargando inventario...</p>
+                    ) : (
+                        <table className="striped highlight" style={{ width: '100%' }}>
+                            <thead>
                                 <tr>
-                                    <td colSpan="7" className="center-align grey-text">No hay productos registrados en el inventario.</td>
+                                    <th>Código</th>
+                                    <th>Imagen</th>
+                                    <th>Título</th>
+                                    <th>Categoría</th>
+                                    <th>Precio</th>
+                                    <th>Destacado</th>
+                                    <th className="center-align">Acciones</th>
                                 </tr>
-                            )}
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                {productos.map((prod) => (
+                                    <tr key={prod.idProducto}>
+                                        <td>{prod.codigoProducto}</td>
+                                        <td>
+                                            <img
+                                                src={prod.imagen || '/images/placeholder.webp'}
+                                                alt=""
+                                                style={{
+                                                    width: '45px', height: '45px',
+                                                    objectFit: 'cover', borderRadius: '4px',
+                                                    backgroundColor: '#e0e0e0', display: 'block'
+                                                }}
+                                                onError={(e) => {
+                                                    e.target.onerror = null;
+                                                    e.target.src = '/images/placeholder.webp';
+                                                }}
+                                            />
+                                        </td>
+                                        <td><strong>{prod.nombreProducto}</strong></td>
+                                        <td>{prod.categoria?.nombre_categoria || 'Sin categoría'}</td>
+                                        <td>${Number(prod.precioProducto || 0).toLocaleString('es-CL')} CLP</td>
+                                        <td>
+                                            {prod.destacado ? (
+                                                <span className="new badge green" data-badge-caption="Sí" style={{ float: 'none', marginLeft: 0 }}></span>
+                                            ) : (
+                                                <span className="grey-text">No</span>
+                                            )}
+                                        </td>
+                                        <td className="center-align">
+                                            <button
+                                                onClick={() => handleEditar(prod)}
+                                                className="waves-effect waves-light btn-small indigo darken-1"
+                                                style={{ marginRight: '8px' }}
+                                            >
+                                                Editar
+                                            </button>
+                                            <button
+                                                onClick={() => handleEliminar(prod.idProducto)}
+                                                className="waves-effect waves-light btn-small red darken-1"
+                                            >
+                                                Eliminar
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                                {productos.length === 0 && (
+                                    <tr>
+                                        <td colSpan="7" className="center-align grey-text">No hay productos registrados en el inventario.</td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    )}
                 </div>
 
                 {modalOpen && (
                     <div style={{
-                        position: 'fixed',
-                        top: 0,
-                        left: 0,
-                        width: '100%',
-                        height: '100%',
-                        backgroundColor: 'rgba(0,0,0,0.5)',
-                        display: 'flex',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        zIndex: 9999,
-                        overflowY: 'auto',
-                        padding: '20px'
+                        position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
+                        backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex',
+                        justifyContent: 'center', alignItems: 'center', zIndex: 9999,
+                        overflowY: 'auto', padding: '20px'
                     }}>
                         <div className="card" style={{ width: '100%', maxWidth: '700px', padding: '30px', maxHeight: '90vh', overflowY: 'auto' }}>
                             <h4 className="pink-text text-darken-1" style={{ marginTop: 0 }}>
@@ -232,53 +243,60 @@ function InventarioAdmin() {
                                 <div className="row">
                                     <div className="input-field col s12 m6">
                                         <input
-                                            id="codigo"
+                                            id="codigoProducto"
                                             type="text"
-                                            name="codigo"
-                                            value={formData.codigo}
+                                            name="codigoProducto"
+                                            value={formData.codigoProducto}
                                             onChange={handleChange}
                                             required
                                         />
-                                        <label htmlFor="codigo" className="active">Código</label>
+                                        <label htmlFor="codigoProducto" className="active">Código</label>
                                     </div>
-                                    <div className="input-field col s12 m6">
-                                        <input
-                                            id="categoria"
-                                            type="text"
-                                            name="categoria"
-                                            value={formData.categoria}
+                                    <div className="col s12 m6" style={{ marginTop: '10px' }}>
+                                        <label className="active" style={{ fontSize: '0.9rem' }}>Categoría</label>
+                                        <select
+                                            name="id_categoria"
+                                            value={formData.id_categoria}
                                             onChange={handleChange}
+                                            className="browser-default"
                                             required
-                                        />
-                                        <label htmlFor="categoria" className="active">Categoría</label>
+                                            style={{ width: '100%', padding: '8px', marginTop: '5px', borderRadius: '4px', border: '1px solid #9e9e9e' }}
+                                        >
+                                            <option value="" disabled>Seleccione categoría</option>
+                                            {categorias.map((cat) => (
+                                                <option key={cat.id_categoria} value={cat.id_categoria}>
+                                                    {cat.nombre_categoria}
+                                                </option>
+                                            ))}
+                                        </select>
                                     </div>
                                 </div>
 
                                 <div className="row">
                                     <div className="input-field col s12">
                                         <input
-                                            id="titulo"
+                                            id="nombreProducto"
                                             type="text"
-                                            name="titulo"
-                                            value={formData.titulo}
+                                            name="nombreProducto"
+                                            value={formData.nombreProducto}
                                             onChange={handleChange}
                                             required
                                         />
-                                        <label htmlFor="titulo" className="active">Título del Producto</label>
+                                        <label htmlFor="nombreProducto" className="active">Título del Producto</label>
                                     </div>
                                 </div>
 
                                 <div className="row">
                                     <div className="input-field col s12 m6">
                                         <input
-                                            id="precio"
+                                            id="precioProducto"
                                             type="number"
-                                            name="precio"
-                                            value={formData.precio}
+                                            name="precioProducto"
+                                            value={formData.precioProducto}
                                             onChange={handleChange}
                                             required
                                         />
-                                        <label htmlFor="precio" className="active">Precio (Ej: 45000)</label>
+                                        <label htmlFor="precioProducto" className="active">Precio (Ej: 45000)</label>
                                     </div>
                                     <div className="input-field col s12 m6">
                                         <input
@@ -287,51 +305,52 @@ function InventarioAdmin() {
                                             name="imagen"
                                             value={formData.imagen}
                                             onChange={handleChange}
-                                            required
                                         />
-                                        <label htmlFor="imagen" className="active">Ruta de Imagen (Ej: images/torta.jpg)</label>
+                                        <label htmlFor="imagen" className="active">Ruta de Imagen (Ej: /images/torta.jpg)</label>
                                     </div>
                                 </div>
 
                                 <div className="row">
                                     <div className="input-field col s12">
                                         <textarea
-                                            id="descripcion"
-                                            name="descripcion"
-                                            value={formData.descripcion}
+                                            id="descripcionProducto"
+                                            name="descripcionProducto"
+                                            value={formData.descripcionProducto}
                                             onChange={handleChange}
                                             className="materialize-textarea"
                                             rows="2"
+                                            required
                                         ></textarea>
-                                        <label htmlFor="descripcion" className="active">Descripción</label>
+                                        <label htmlFor="descripcionProducto" className="active">Descripción</label>
                                     </div>
                                 </div>
 
                                 <div className="row">
                                     <div className="input-field col s12">
                                         <input
-                                            id="ingredientes"
+                                            id="ingredientesProductos"
                                             type="text"
-                                            name="ingredientes"
-                                            value={formData.ingredientes}
+                                            name="ingredientesProductos"
+                                            value={formData.ingredientesProductos}
                                             onChange={handleChange}
                                             placeholder="Harina, Azúcar, Huevos..."
                                         />
-                                        <label htmlFor="ingredientes" className="active">Ingredientes (separados por comas)</label>
+                                        <label htmlFor="ingredientesProductos" className="active">Ingredientes (separados por comas)</label>
                                     </div>
                                 </div>
 
                                 <div className="row">
                                     <div className="input-field col s12 m6">
                                         <input
-                                            id="tiempo_preparacion"
+                                            id="tiempoPreparacion"
                                             type="text"
-                                            name="tiempo_preparacion"
-                                            value={formData.tiempo_preparacion}
+                                            name="tiempoPreparacion"
+                                            value={formData.tiempoPreparacion}
                                             onChange={handleChange}
                                             placeholder="60 min"
+                                            required
                                         />
-                                        <label htmlFor="tiempo_preparacion" className="active">Tiempo de Preparación</label>
+                                        <label htmlFor="tiempoPreparacion" className="active">Tiempo de Preparación</label>
                                     </div>
                                     <div className="col s12 m6" style={{ marginTop: '15px' }}>
                                         <label className="active" style={{ fontSize: '1rem' }}>Dificultad</label>
@@ -386,6 +405,6 @@ function InventarioAdmin() {
             </main>
         </>
     );
-};
+}
 
 export default InventarioAdmin;
