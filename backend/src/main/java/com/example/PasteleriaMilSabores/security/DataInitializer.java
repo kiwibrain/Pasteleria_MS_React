@@ -34,103 +34,163 @@ public class DataInitializer {
     @Bean
     CommandLineRunner initData() {
         return args -> {
-            // 1. USUARIOS (Admin + clientes de Usuarios.jsx)
+            // 1. USUARIOS
             crearUsuarioSiNoExiste("Administrador", "Sistema", 30, "admin@duoc.cl", "admin1234", "ACTIVO", "ADMIN");
             Usuario maria = crearUsuarioSiNoExiste("María Fernanda", "González Pérez", 28, "maria@correo.com", "123456", "Activo", "CLIENTE");
             Usuario pedro = crearUsuarioSiNoExiste("Pedro Pablo", "Silva Rojas", 35, "pedro@correo.com", "123456", "Activo", "CLIENTE");
             Usuario camila = crearUsuarioSiNoExiste("Camila Andrea", "Rojas Soto", 22, "camila@correo.com", "123456", "Inactivo", "CLIENTE");
             Usuario luis = crearUsuarioSiNoExiste("Luis", "Méndez", 41, "luis.m@correo.com", "123456", "Activo", "CLIENTE");
 
-            // 2. CATEGORÍAS, PRODUCTOS E INGREDIENTES (Categorias.jsx, Slider.jsx, Reportes.jsx)
+            // 2. CATEGORÍAS Y LOS 16 PRODUCTOS EXACTOS DEL CATÁLOGO
             if (categoriaRepository.count() == 0 && productoRepository.count() == 0) {
-                Categoria catTortas = crearCategoria("Tortas");
-                Categoria catSinGluten = crearCategoria("Sin Gluten");
-                Categoria catVegano = crearCategoria("Vegano");
-                Categoria catKuchenes = crearCategoria("Kuchenes");
-                Categoria catPostres = crearCategoria("Postres");
+                Categoria catTortasCuadradas = crearCategoria("Tortas Cuadradas");
+                Categoria catTortasCirculares = crearCategoria("Tortas Circulares");
+                Categoria catPostresIndiv = crearCategoria("Postres Individuales");
+                Categoria catSinAzucar = crearCategoria("Productos Sin Azúcar");
+                Categoria catTradicional = crearCategoria("Pastelería Tradicional");
+                Categoria catSinGluten = crearCategoria("Productos Sin Gluten");
+                Categoria catVeganos = crearCategoria("Productos Veganos");
+                Categoria catEspeciales = crearCategoria("Tortas Especiales");
 
-                Producto tortaVainilla = crearProducto(
-                    "TC001", catTortas, "Torta Circular de Vainilla", 40000,
-                    "Bizcocho esponjoso de vainilla natural relleno con crema pastelera artesanal y mermelada de damasco.",
-                    List.of("Harina", "Azúcar", "Huevos", "Esencia de vainilla", "Crema pastelera"),
-                    "90 min", "Media", true, "/images/torta_circular_vainilla.png"
+                Producto tc001 = crearProducto(
+                    "TC001", catTortasCuadradas, "Torta Cuadrada de Chocolate", 45000,
+                    "Deliciosa torta cuadrada de chocolate",
+                    List.of("Harina", "Chocolate", "Huevos", "Azúcar", "Manteca", "Esencia de vainilla", "Crema"),
+                    "60 min", "Media", true, "/images/torta_chocolate_cuadrada.webp"
                 );
 
-                Producto tortaTresLeches = crearProducto(
-                    "TC002", catTortas, "Torta Tres Leches", 45000,
-                    "Clásico bizcocho húmedo bañado en mezcla de tres leches y coronado con merengue suizo dorado.",
-                    List.of("Harina", "Huevos", "Leche evaporada", "Leche condensada", "Crema de leche"),
-                    "120 min", "Media", true, "/images/torta_tres_leches.jpg"
+                Producto tc002 = crearProducto(
+                    "TC002", catTortasCuadradas, "Torta Cuadrada de Frutas", 50000,
+                    "Torta cuadrada con frutas frescas de temporada",
+                    List.of("Harina", "Frutillas", "Arándanos", "Huevos", "Azúcar", "Manteca", "Crema"),
+                    "50 min", "Media", true, "/images/torta_cuadrada_frutas.jpg"
                 );
 
-                Producto tortaMocca = crearProducto(
-                    "TC003", catTortas, "Torta Mocca", 42000,
-                    "Bizcocho de chocolate intenso con crema de café espresso y cobertura de ganache semi-amargo.",
-                    List.of("Cacao en polvo", "Café espresso", "Harina", "Mantequilla", "Chocolate bitter"),
-                    "90 min", "Media", true, "/images/torta_mocca.webp"
+                Producto tt001 = crearProducto(
+                    "TT001", catTortasCirculares, "Torta Circular de Vainilla", 40000,
+                    "Clásica torta circular de vainilla con frosting de mantequilla",
+                    List.of("Harina", "Vainilla", "Huevos", "Azúcar", "Manteca", "Leche"),
+                    "45 min", "Fácil", false, "/images/torta_circular_vainilla.png"
                 );
 
-                Producto tortaAniversario = crearProducto(
-                    "TC004", catTortas, "Torta Especial 50 Aniversario", 55000,
-                    "Receta conmemorativa de la casa con capas de nuez, manjar de campo y crema chantilly.",
-                    List.of("Nueces", "Manjar", "Harina", "Huevos", "Crema chantilly"),
-                    "150 min", "Alta", true, "/images/torta_1.webp"
+                Producto tt002 = crearProducto(
+                    "TT002", catTortasCirculares, "Torta Circular de Manjar", 42000,
+                    "Torta circular rellena de manjar y cubierta con merengue",
+                    List.of("Harina", "Manjar", "Huevos", "Azúcar", "Manteca", "Merengue"),
+                    "55 min", "Media", false, "/images/torta_circular_manjar.jpg"
                 );
 
-                Producto panSinGluten = crearProducto(
-                    "SG001", catSinGluten, "Pan Sin Gluten", 7000,
-                    "Pan rústico libre de gluten elaborado con harina de arroz, almendras y semillas de maravilla.",
-                    List.of("Harina de arroz", "Harina de almendras", "Levadura", "Aceite de oliva", "Semillas"),
-                    "60 min", "Fácil", false, "/images/Pan_Sin_Gluten.jpg"
+                Producto pi001 = crearProducto(
+                    "PI001", catPostresIndiv, "Mousse de Chocolate", 5000,
+                    "Mousse de chocolate belga en porción individual",
+                    List.of("Chocolate", "Crema", "Huevos", "Azúcar", "Mantequilla"),
+                    "30 min", "Fácil", false, "/images/Mousse_de_Chocolate.webp"
                 );
 
-                Producto galletasVeganas = crearProducto(
-                    "VG001", catVegano, "Galletas Veganas de Avena", 6550,
-                    "Pack de galletas crujientes de avena integral, plátano maduro, canela y chips de chocolate vegano.",
-                    List.of("Avena integral", "Plátano", "Aceite de coco", "Canela", "Chips de cacao"),
-                    "35 min", "Fácil", true, "/images/Galletas_Veganas_de_Avena.jpg"
+                Producto pi002 = crearProducto(
+                    "PI002", catPostresIndiv, "Tiramisú Clásico", 5500,
+                    "Tiramisú italiano con café y mascarpone",
+                    List.of("Mascarpone", "Café", "Huevos", "Azúcar", "Bizcochos", "Cacao"),
+                    "40 min", "Media", false, "/images/tiramisu_clasico.webp"
                 );
 
-                Producto kuchenNuez = crearProducto(
-                    "KU001", catKuchenes, "Kuchen de Nuez", 19990,
-                    "Base crocante de masa murbe rellena con nueces caramelizadas y un toque de miel sureña.",
-                    List.of("Nueces", "Harina", "Mantequilla", "Azúcar rubia", "Miel"),
-                    "75 min", "Media", false, "/images/kuchen_nuez.jpg"
+                Producto psa001 = crearProducto(
+                    "PSA001", catSinAzucar, "Torta Sin Azúcar de Naranja", 48000,
+                    "Torta de naranja endulzada naturalmente, sin azúcar añadida",
+                    List.of("Harina integral", "Naranja", "Huevos", "Stevia", "Aceite de coco"),
+                    "50 min", "Media", false, "/images/torta_de_naranja.png"
                 );
 
-                Producto cheesecakeFrambuesa = crearProducto(
-                    "PO001", catPostres, "Cheesecake de Frambuesa", 24990,
-                    "Suave crema de queso sobre base de galleta con salsa natural de frambuesas frescas.",
-                    List.of("Queso crema", "Frambuesas", "Galletas", "Mantequilla", "Azúcar"),
-                    "80 min", "Media", false, "/images/cheesecake_frambuesa.jpg"
+                Producto psa002 = crearProducto(
+                    "PSA002", catSinAzucar, "Cheesecake Sin Azúcar", 47000,
+                    "Cheesecake cremoso sin azúcar con base de frutos secos",
+                    List.of("Queso crema", "Frutos secos", "Huevos", "Stevia", "Esencia de vainilla"),
+                    "60 min", "Media", false, "/images/cheese_cake.webp"
+                );
+
+                Producto pt001 = crearProducto(
+                    "PT001", catTradicional, "Empanada de Manzana", 3000,
+                    "Empanada tradicional rellena de manzana y canela",
+                    List.of("Harina", "Manzana", "Canela", "Azúcar", "Manteca"),
+                    "35 min", "Fácil", false, "/images/empanada_manzana.jpg"
+                );
+
+                Producto pt002 = crearProducto(
+                    "PT002", catTradicional, "Tarta de Santiago", 6000,
+                    "Tarta de Santiago, clásica de la repostería chilena",
+                    List.of("Harina", "Almendras", "Huevos", "Azúcar", "Mermelada"),
+                    "45 min", "Fácil", false, "/images/tarta_de_Santiago.jpg"
+                );
+
+                Producto pg001 = crearProducto(
+                    "PG001", catSinGluten, "Brownie Sin Gluten", 4000,
+                    "Brownie de chocolate sin gluten, húmedo y esponjoso",
+                    List.of("Harina de arroz", "Chocolate", "Huevos", "Azúcar", "Manteca"),
+                    "30 min", "Fácil", false, "/images/Brownie_Sin_Gluten.jpg"
+                );
+
+                Producto pg002 = crearProducto(
+                    "PG002", catSinGluten, "Pan Sin Gluten", 3500,
+                    "Pan artesanal sin gluten, suave y esponjoso",
+                    List.of("Harina de arroz", "Maicena", "Huevos", "Levadura", "Aceite de oliva"),
+                    "50 min", "Media", false, "/images/Pan_Sin_Gluten.jpg"
+                );
+
+                Producto pv001 = crearProducto(
+                    "PV001", catVeganos, "Torta Vegana de Chocolate", 50000,
+                    "Torta de chocolate 100% vegana, sin ingredientes de origen animal",
+                    List.of("Harina", "Chocolate vegano", "Aceite de coco", "Leche de almendras", "Azúcar"),
+                    "55 min", "Media", true, "/images/torta_vegana_de_chocolate.jpg"
+                );
+
+                Producto pv002 = crearProducto(
+                    "PV002", catVeganos, "Galletas Veganas de Avena", 4500,
+                    "Galletas de avena veganas, crujientes y saludables",
+                    List.of("Avena", "Plátano", "Aceite de coco", "Pasas", "Canela"),
+                    "25 min", "Fácil", false, "/images/Galletas_Veganas_de_Avena.jpg"
+                );
+
+                Producto te001 = crearProducto(
+                    "TE001", catEspeciales, "Torta Especial de Cumpleaños", 55000,
+                    "Torta personalizada para cumpleaños, decorada a elección",
+                    List.of("Harina", "Huevos", "Azúcar", "Manteca", "Crema", "Decoraciones"),
+                    "90 min", "Alta", true, "/images/Torta_Especial_de_Cumpleaños.jpg"
+                );
+
+                Producto te002 = crearProducto(
+                    "TE002", catEspeciales, "Torta Especial de Boda", 60000,
+                    "Torta de boda de tres pisos, elegante y sofisticada",
+                    List.of("Harina", "Huevos", "Azúcar", "Manteca", "Crema", "Flores comestibles"),
+                    "120 min", "Alta", true, "/images/Torta_Especial_de_Boda.png"
                 );
 
                 productoRepository.saveAll(List.of(
-                    tortaVainilla, tortaTresLeches, tortaMocca, tortaAniversario,
-                    panSinGluten, galletasVeganas, kuchenNuez, cheesecakeFrambuesa
+                    tc001, tc002,
+                    tt001, tt002,
+                    pi001, pi002,
+                    psa001, psa002,
+                    pt001, pt002,
+                    pg001, pg002,
+                    pv001, pv002,
+                    te001, te002
                 ));
 
-                // 3. BOLETAS Y DETALLES DE BOLETA (Boletas.jsx - guardados en cascada)
+                // 3. BOLETAS Y DETALLES DE BOLETA
                 if (boletaRepository.count() == 0) {
-                    // BOL-01: María González - $45.000 - Completado
                     Boleta bol1 = crearBoleta("BOL-01", maria, LocalDateTime.of(2026, 3, 25, 14, 33), "Completado");
-                    agregarDetalle(bol1, tortaTresLeches, 1);
+                    agregarDetalle(bol1, tc001, 1);
 
-                    // BOL-02: Pedro Silva - $104.990 - Pendiente (45.000 + 40.000 + 19.990)
                     Boleta bol2 = crearBoleta("BOL-02", pedro, LocalDateTime.of(2026, 3, 26, 11, 12), "Pendiente");
-                    agregarDetalle(bol2, tortaTresLeches, 1);
-                    agregarDetalle(bol2, tortaVainilla, 1);
-                    agregarDetalle(bol2, kuchenNuez, 1);
+                    agregarDetalle(bol2, tc002, 1);
+                    agregarDetalle(bol2, tt001, 1);
 
-                    // BOL-03: Camila Rojas - $20.550 - Pendiente (6.550 + 2 * 7.000)
                     Boleta bol3 = crearBoleta("BOL-03", camila, LocalDateTime.of(2026, 3, 26, 16, 55), "Pendiente");
-                    agregarDetalle(bol3, galletasVeganas, 1);
-                    agregarDetalle(bol3, panSinGluten, 2);
+                    agregarDetalle(bol3, pv002, 1);
+                    agregarDetalle(bol3, pg002, 2);
 
-                    // BOL-04: Luis Méndez - $66.990 - Completado (42.000 + 24.990)
                     Boleta bol4 = crearBoleta("BOL-04", luis, LocalDateTime.of(2026, 3, 27, 10, 0), "Completado");
-                    agregarDetalle(bol4, tortaMocca, 1);
-                    agregarDetalle(bol4, cheesecakeFrambuesa, 1);
+                    agregarDetalle(bol4, tt002, 1);
+                    agregarDetalle(bol4, pi002, 2);
 
                     boletaRepository.saveAll(List.of(bol1, bol2, bol3, bol4));
                 }
