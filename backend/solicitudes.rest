@@ -1,5 +1,5 @@
 
-@token = eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJhZG1pbkBkdW9jLmNsIiwiaWF0IjoxNzk1ODE0MDE5LCJleHAiOjE3OTU4MTc2MTl9.4m4-vvTQPjFBwAkxvsrqiXY2J6pzGUN6j4NtgOOfNuEgQl8VCvPpvsqdQqggmGSd
+@token = eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJhZG1pbkBkdW9jLmNsIiwiaWF0IjoxNzk1OTAxNDMxLCJleHAiOjE3OTU5MDUwMzF9.bswxWEr_DVDBb5w-mQnXKn6vIcmAxVVOQYPWiRisjmC60iOh7LEPS6uiz0jKL7H5
 POST http://localhost:8080/api/auth/registro HTTP/1.1
 content-type: application/json
 
