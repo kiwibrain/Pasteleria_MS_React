@@ -1,5 +1,5 @@
 
-@token = eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJhZG1pbkBkdW9jLmNsIiwiaWF0IjoxNzk1OTAxNDMxLCJleHAiOjE3OTU5MDUwMzF9.bswxWEr_DVDBb5w-mQnXKn6vIcmAxVVOQYPWiRisjmC60iOh7LEPS6uiz0jKL7H5
+@token = eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJhZG1pbkBkdW9jLmNsIiwiaWF0IjoxNzk1OTk0Nzg3LCJleHAiOjE3OTU5OTgzODd9.BgDZq1zuxPzbRLWyDcK4kQ8ffgjuF95tJlYyxq2TJdyI4c_Bt9xDxG_WLvpigEoF
 POST http://localhost:8080/api/auth/registro HTTP/1.1
 content-type: application/json
 
@@ -15,7 +15,7 @@ content-type: application/json
 }
 
 ### Login (devuelve el token)
-POST http://localhost:8080/api/auth/login HTTP/1.1
+POST http://100.58.115.12/auth/login HTTP/1.1
 content-type: application/json
 
 {
