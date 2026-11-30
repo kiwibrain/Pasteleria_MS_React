@@ -1,21 +1,26 @@
 
-@token = eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJhZG1pbkBkdW9jLmNsIiwiaWF0IjoxNzk1OTk0Nzg3LCJleHAiOjE3OTU5OTgzODd9.BgDZq1zuxPzbRLWyDcK4kQ8ffgjuF95tJlYyxq2TJdyI4c_Bt9xDxG_WLvpigEoF
-POST http://localhost:8080/api/auth/registro HTTP/1.1
+### ===== CONFIGURACION =====
+@baseUrl = http://100.58.115.12
+# @baseUrl = http://localhost:8080/api
+
+@token = {{login.response.body.token}}
+
+### Registro
+POST {{baseUrl}}/auth/registro HTTP/1.1
 content-type: application/json
 
 {
-    "nombre" : "usuario1",
-    "apellido" : "usuarioApellido1",
-    "edad" : 22,
+    "nombre": "usuario1",
+    "apellido": "usuarioApellido1",
+    "edad": 22,
     "email": "usuario1@duoc.cl",
     "password": "usuario12345",
-    "passConfirm" : "usuario12345"
-
-    //nombre, apellido, edad, email, password, passConfirm
+    "passConfirm": "usuario12345"
 }
 
-### Login (devuelve el token)
-POST http://100.58.115.12/auth/login HTTP/1.1
+### Login (devuelve el token y lo guarda automaticamente en {{token}})
+# @name login
+POST {{baseUrl}}/auth/login HTTP/1.1
 content-type: application/json
 
 {
@@ -24,19 +29,18 @@ content-type: application/json
 }
 
 
-
 ### ===== CATEGORIA =====
 
 ### Listar categorias
-GET http://localhost:8080/api/categorias HTTP/1.1
+GET {{baseUrl}}/categorias HTTP/1.1
 Authorization: Bearer {{token}}
 
 ### Obtener categoria por id
-GET http://localhost:8080/api/categorias/9 HTTP/1.1
+GET {{baseUrl}}/categorias/2 HTTP/1.1
 Authorization: Bearer {{token}}
 
 ### Crear categoria
-POST http://localhost:8080/api/categorias HTTP/1.1
+POST {{baseUrl}}/categorias HTTP/1.1
 Authorization: Bearer {{token}}
 content-type: application/json
 
@@ -45,7 +49,7 @@ content-type: application/json
 }
 
 ### Actualizar categoria
-PUT http://localhost:8080/api/categorias/9 HTTP/1.1
+PUT {{baseUrl}}/categorias/9 HTTP/1.1
 Authorization: Bearer {{token}}
 content-type: application/json
 
@@ -54,42 +58,78 @@ content-type: application/json
 }
 
 ### Eliminar categoria
-DELETE http://localhost:8080/api/categorias/1 HTTP/1.1
+DELETE {{baseUrl}}/categorias/1 HTTP/1.1
 Authorization: Bearer {{token}}
 
 
 ### ===== PRODUCTOS =====
 
 ### Listar productos
-GET http://localhost:8080/api/producto HTTP/1.1
+GET {{baseUrl}}/producto HTTP/1.1
 Authorization: Bearer {{token}}
 
 ### Obtener producto por id
-GET http://localhost:8080/api/producto/1 HTTP/1.1
+GET {{baseUrl}}/producto/1 HTTP/1.1
 Authorization: Bearer {{token}}
 
 ### Crear producto
-POST http://localhost:8080/api/producto HTTP/1.1
+POST {{baseUrl}}/producto HTTP/1.1
 Authorization: Bearer {{token}}
 content-type: application/json
 
 {
-    "marca": "Toyota",
-    "color": "Rojo",
-    "categoria": { "idCategoria": 1 }
+    "codigoProducto": "TC003",
+    "nombreProducto": "Torta Cuadrada de Frambuesa",
+    "descripcionProducto": "Torta cuadrada de chocolate rellena con frambuesas frescas",
+    "precioProducto": 46000,
+    "precioFormateadoProducto": "$46,000",
+    "imagen": "/images/torta_cuadrada_frambuesa.webp",
+    "destacado": true,
+    "dificultad": "Media",
+    "tiempoPreparacion": "60 min",
+    "ingredientesProductos": [
+        "Harina",
+        "Chocolate",
+        "Frambuesas",
+        "Huevos",
+        "Azúcar",
+        "Manteca",
+        "Crema"
+    ],
+    "categoria": {
+        "id_categoria": 1
+    }
 }
 
-### Actualizar vehiculo
-PUT http://localhost:8080/api/producto/1 HTTP/1.1
+### Actualizar producto (ajusta el ID al que devolvió el POST)
+PUT {{baseUrl}}/producto/17 HTTP/1.1
 Authorization: Bearer {{token}}
 content-type: application/json
 
 {
-    "marca": "Toyota",
-    "color": "Azul",
-    "categoria": { "idCategoria": 1 }
+    "codigoProducto": "TC003",
+    "nombreProducto": "Torta Cuadrada de Frambuesa Premium",
+    "descripcionProducto": "Torta cuadrada de chocolate belga con doble relleno de frambuesas",
+    "precioProducto": 48000,
+    "precioFormateadoProducto": "$48,000",
+    "imagen": "/images/torta_cuadrada_frambuesa.webp",
+    "destacado": true,
+    "dificultad": "Alta",
+    "tiempoPreparacion": "70 min",
+    "ingredientesProductos": [
+        "Harina",
+        "Chocolate belga",
+        "Frambuesas",
+        "Huevos",
+        "Azúcar",
+        "Manteca",
+        "Crema"
+    ],
+    "categoria": {
+        "id_categoria": 1
+    }
 }
 
-### Eliminar vehiculo
-DELETE http://localhost:8080/api/producto/1 HTTP/1.1
+### Eliminar producto 
+DELETE {{baseUrl}}/producto/17 HTTP/1.1
 Authorization: Bearer {{token}}
