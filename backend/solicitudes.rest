@@ -1,6 +1,6 @@
 
 ### ===== CONFIGURACION =====
-@baseUrl = http://100.58.115.12
+@baseUrl = http://34.204.11.66
 # @baseUrl = http://localhost:8080/api
 
 @token = {{login.response.body.token}}
