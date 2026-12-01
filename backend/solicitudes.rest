@@ -1,7 +1,6 @@
-
 ### ===== CONFIGURACION =====
-@baseUrl = http://34.204.11.66
-# @baseUrl = http://localhost:8080/api
+@baseUrl = http://34.204.11.66/api
+# @baseUrl = http://localhost:8080
 
 @token = {{login.response.body.token}}
 
@@ -130,6 +129,6 @@ content-type: application/json
     }
 }
 
-### Eliminar producto 
+### Eliminar producto
 DELETE {{baseUrl}}/producto/17 HTTP/1.1
 Authorization: Bearer {{token}}
